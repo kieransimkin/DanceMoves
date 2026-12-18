@@ -1,13 +1,13 @@
 {
   "name": "@kieransimkin/dancemoves",
-  "version": "3.8.1",
+  "version": "3.8.2",
   "description": "BPM-synchronised web motion, effects and media clocks for JavaScript, React, Next.js and WordPress. https://kieransimkin.co.uk/",
   "license": "GPL-2.0-or-later",
   "author": {
     "name": "Kieran Simkin",
     "url": "https://kieransimkin.co.uk/"
   },
-  "homepage": "https://kieransimkin.co.uk/my-songs/",
+  "homepage": "https://kieransimkin.co.uk/danceflow/dancemoves/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/kieransimkin/DanceMoves.git"
