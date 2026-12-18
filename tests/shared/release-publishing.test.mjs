@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const read = file => fs.readFileSync(file, 'utf8');
-const homepage = 'https://kieransimkin.co.uk/my-songs/';
+const homepage = 'https://kieransimkin.co.uk/danceflow/dancemoves/';
 
-test('all distributable package metadata uses the My Songs homepage', () => {
+test('all distributable package metadata uses the DanceMoves project homepage', () => {
   const pkg = JSON.parse(read('package.json'));
   assert.equal(pkg.homepage, homepage);
   const php = read('kieran-epk-device-orientation.php');
-  assert.match(php, /Plugin URI:\s*https:\/\/kieransimkin\.co\.uk\/my-songs\//);
+  assert.match(php, /Plugin URI:\s*https:\/\/kieransimkin\.co\.uk\/danceflow\/dancemoves\//);
   assert.match(read('tools/package-wordpress.py'), /'homepage':pkg\.get\('homepage',''\)/);
   assert.match(read('tools/package-web.py'), /'homepage':homepage/);
   const build = read('tools/build-shared.mjs');

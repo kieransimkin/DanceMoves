@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.8.2 - 2026-12-18
+
+- Link the package homepage to the dedicated project guide.
+
 ## 3.8.0 - 2026-11-11
 
 - Add an opt-in RGB channel offset effect for artwork and sprites. It preserves source coverage and follows existing motion inputs.
