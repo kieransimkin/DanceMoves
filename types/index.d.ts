@@ -132,7 +132,7 @@ export interface DanceMoves {
  resetRunningAnimations(audio?:PlaybackMedia):number;discoverAudio():void;registerPlaybackSource(source:PlaybackSource):void;unregisterPlaybackSource(source:PlaybackSource):void;
  setDiagnosticsSink(callback:((record:Record<string,unknown>)=>void)|null):boolean;diagnosticsEnabled():boolean;
  applyCatalogueTiming?():Record<string,unknown>;catalogueTimingSnapshot?():Record<string,unknown>;removeCatalogueAnimationScope?():void;
- effects:Effects;rudiments:import('./rudiments').RudimentApi;recordings:RecordingService;spectrum:SpectrumService;butterchurn:ButterchurnService;visualisers:VisualiserService;
+ effects:Effects;rudiments:import('./rudiments').RudimentApi;recordings:RecordingService;spectrum:SpectrumService;butterchurn:ButterchurnService;visualisers:VisualiserService;riggedSprites:RiggedSpriteService;
  orientationCore:Record<string,(...args:any[])=>any>;
  getOrientation():(Controller & {reset():void})|null;getClay():(Controller & Record<string,any>)|null;getPaperPlanes():Controller|null;
  createOrientation(options:{render:(point:Offset & Record<string,unknown>)=>void;windowMilliseconds?:number;minimumSpanDegrees?:number;smoothingTimeConstantMilliseconds?:number}):OrientationController;
@@ -163,6 +163,29 @@ export interface AudioRecording {format:'dancerudiments.recording';schema_versio
 export interface RecordingFrame {recording:string;dimensions:readonly string[];values:number[];position:{x:number;y:number;z:number};pip:number;positionPips:number;sourceBeats:number;loopProgress:null;reason:string}
 export interface RecordingController {id:string;ready:Promise<RecordingController>;setEnabled(value:boolean):void;pause():void;resume():void;refresh():void;destroy():void;teardown():void;snapshot():Record<string,unknown>}
 export interface RecordingService {load(url:string,options?:{signal?:AbortSignal}):Promise<AudioRecording>;animate(options:{id:string;root:HTMLElement;target:HTMLElement;audio:PlaybackMedia;recording:AudioRecording;offscreen?:boolean;enabled?:boolean;render:(frame:RecordingFrame)=>void}):RecordingController;get(id:string):RecordingController|null;destroyAll():void;snapshot():Record<string,unknown>}
+
+export interface RiggedSpriteAsset {path:string;sha256:string}
+export type RiggedSpriteChannel = number|{keys:readonly {time:number;value:number;ease?:'linear'|'hold'|'smoothstep'}[]};
+export interface RiggedSpriteLayer {
+ type:'rigged-sprite';id:string;position?:readonly [number,number];x?:RiggedSpriteChannel;y?:RiggedSpriteChannel;
+ start_seconds?:number;end_seconds?:number;source_facing?:'left'|'right';facing?:'left'|'right';
+ facing_keys?:readonly {time:number;facing:'left'|'right';duration?:number}[];
+ bones:readonly {id:string;parent?:string|null;offset?:readonly [number,number];rotation?:RiggedSpriteChannel}[];
+ parts:readonly {bone:string;asset:RiggedSpriteAsset;pivot?:readonly [number,number];
+   variants?:Readonly<Record<string,RiggedSpriteAsset>>;variant_keys?:readonly {time:number;variant:string}[]}[];
+}
+export interface RiggedSpriteOptions {
+ id:string;target:HTMLCanvasElement|string;audio:PlaybackMedia|string;audioUrl?:string;
+ layers:readonly RiggedSpriteLayer[];viewBox:readonly [number,number,number,number];assetBaseUrl?:string;
+ resolveAsset?:(asset:RiggedSpriteAsset)=>string|undefined;mapTime?:(sourceSeconds:number)=>number;
+ idle?:{layers:readonly RiggedSpriteLayer[];mapTime?:(idleSeconds:number)=>number};
+ label?:string;pixelRatio?:number;enabled?:boolean;offscreen?:boolean;
+}
+export interface RiggedSpriteController extends Controller {
+ id:string;ready:Promise<RiggedSpriteController>;setEnabled(enabled:boolean):void;destroy():void;
+ snapshot():{id:string;enabled:boolean;destroyed:boolean;mode:'idle'|'audio'|null;sourceSeconds:number|null;layerSeconds:number|null;idleSeconds:number|null;drawnParts:number;status:string;error:string|null};
+}
+export interface RiggedSpriteService {animate(options:RiggedSpriteOptions):RiggedSpriteController;get(id:string):RiggedSpriteController|null;destroyAll():void}
 
 export type SpectrumRenderer = 'spectrum'|'spectrum-line'|'spectrum-area'|'spectrum-dots'|'spectrum-stems'|'spectrum-steps'|'spectrum-mirror'|'spectrum-radial'|'spectrum-ring'|'spectrum-spiral';
 export const SPECTRUM_RENDERERS:readonly SpectrumRenderer[];

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FrameRudiments rig in DanceMoves</title>
+  <style>
+    body { margin: 0; background: #212732; color: #f8eee2; font: 1rem/1.5 system-ui, sans-serif; }
+    main { max-width: 36rem; margin: auto; padding: 2rem 1rem; }
+    canvas { display: block; width: min(100%, 28rem); aspect-ratio: 4/3; background: #171d26; }
+    audio { width: min(100%, 28rem); margin-block: 1rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Rigged sprite playback</h1>
+    <canvas width="400" height="300" aria-label="A simple rig with two articulated arms"></canvas>
+    <audio controls preload="metadata" aria-label="Silent rig test clock"></audio>
+    <p id="status" role="status">Loading the rig</p>
+  </main>
+  <script type="module" src="demo.mjs"></script>
+</body>
+</html>

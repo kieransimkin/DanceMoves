@@ -64,6 +64,7 @@ from `@kieransimkin/dancemoves/server` (Node only; never bundle server secrets).
 | --- | --- |
 | [JavaScript API](docs/javascript-api.md) | Existing timing/effects/native APIs, scoped mounts, lifecycle, metadata and phone input |
 | [Rudiment visualisers](docs/rudiment-visualisers.md) | All 222 FrameRudiments views, 17 lazy sprite atlases, solid/music meshes, page-owned sources, styles, clocks and cleanup |
+| [Rigged sprites](docs/rigged-sprites.md) | Draw FrameRudiments cutout rigs in a responsive Canvas that follows an existing player |
 | [Spectrum visualisations](docs/spectrum-visualisations.md) | Compatible ten-mode spectrum API and calibration |
 | [React and Next.js](docs/react-next.md) | Hooks, components, SSR, Strict Mode, Arcadians demos and App Router routes |
 | [Node server API](docs/javascript-server.md) | Timing validation, signed MP3 delivery, authenticated private capture and storage adapters |
