@@ -10,6 +10,7 @@ import {createSpectrumService} from './spectrum.mjs';
 import {createButterchurnService} from './butterchurn.mjs';
 import {createVisualiserResources} from './visualiser-resources.mjs';
 import {createVisualiserService} from './visualisers.mjs';
+import {createRiggedSpriteService} from './rigged-sprite-service.mjs';
 export {SPECTRUM_RENDERERS} from './spectrum-analysis.mjs';
 export {VISUALISER_CATALOGUE, VISUALISER_RENDERERS, VISUALISER_RUDIMENTS} from './visualiser-catalogue.mjs';
 export {SPRITE_THEMES, SPRITE_ATLASES} from './visualiser-sprite-catalogue.mjs';
@@ -83,6 +84,7 @@ export function createDanceMoves(options = {}) {
     api.spectrum = createSpectrumService(scope, api, config, visualiserResources);
     api.butterchurn = createButterchurnService(scope, visualiserResources);
     api.visualisers = createVisualiserService(scope, api, config, visualiserResources);
+    api.riggedSprites = createRiggedSpriteService(scope, api, visualiserResources);
     const spectra = [...api.spectrum.mountPage(), ...api.visualisers.mountPage()];
     installChildPlayback(scope, api, ownerDocument.defaultView);
     api.ready = Promise.all([api.ready, ...spectra.map(view => view.ready)]).then(() => {
