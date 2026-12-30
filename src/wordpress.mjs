@@ -18,6 +18,7 @@ export function mountWordPress(host = window) {
   const root=host.document.querySelector('.ks-epk') || host.document.querySelector(fallback[config.pageId] || '[data-dancemoves-root]') || host.document.querySelector('.entry-content');
   if (!root) return null;
   const runtime=createDanceMoves({...config,root,legacyGlobals:true,catalogue:true,
+    mediaMotion:!!host.document.body?.classList?.contains('page-template-epk-full-canvas') || !!host.document.querySelector('.ks-epk,[data-epk-cover-player],.epk-press-player'),
     clay:config.clayEnabled===true,
     orientation:adapter?{adapter,transitionTargetTicks:2,harness:host.ksEpkOrientationConfig?.harness===true}:undefined,
     paperPlanes:{...host.danceMovesPaperDreamsConfig,atlasUrl:config.atlasUrl,planeCount:12,compactPlaneCount:5}});

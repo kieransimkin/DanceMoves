@@ -14,7 +14,7 @@ function dance_moves_word_timing_contents($contents, $ext) {
     if ($ext === 'json') {
         $data = json_decode($contents, true, 16);
         $items = isset($data['words']) && is_array($data['words']) ? $data['words'] : $data;
-        if (!is_array($items) || !array_is_list($items)) {
+        if (!is_array($items) || array_values($items) !== $items) {
             return new WP_Error('dance_moves_word_json', 'Word timing JSON needs a words array.');
         }
         foreach ($items as $item) {

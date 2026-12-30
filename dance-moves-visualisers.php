@@ -89,7 +89,7 @@ function dance_moves_validate_visualiser_axes($value) {
         if (strlen($value)>8255) return new WP_Error('dance_moves_visualiser_axes','Choose at most 64 dimension names.');
         $value=trim($value)==='' ? array() : array_map('trim',explode(',',$value));
     }
-    if (!is_array($value) || !array_is_list($value) || count($value)>64)
+    if (!is_array($value) || count($value)>64 || array_values($value) !== $value)
         return new WP_Error('dance_moves_visualiser_axes','Axes must be an ordered list of at most 64 unique dimension names.');
     $seen=array();
     foreach ($value as $axis) {

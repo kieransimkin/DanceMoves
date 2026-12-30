@@ -53,7 +53,7 @@ export function createDanceMoves(options = {}) {
   }
   try {
     installers.core(scope);
-    installPlayback(scope, w.DanceMoves, root.ownerDocument.defaultView);
+    installPlayback(scope, w.DanceMoves, root.ownerDocument.defaultView, options.mediaMotion === true);
     installers.effects(scope);
     installers.orientationCore(scope);
     installers.native(scope);

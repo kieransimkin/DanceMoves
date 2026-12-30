@@ -32,9 +32,12 @@ export function loadYouTubeAPI(host) {
   youtubeLoaders.set(host,pending);
   return pending;
 }
-export function installPlayback(scope, api, host = scope.document.defaultView) {
+import {installMediaMotion} from './media-motion.mjs';
+export function installPlayback(scope, api, host = scope.document.defaultView, mediaMotion = false) {
   const groups = new Map(), transports = new WeakSet(), aliases = new WeakMap(), controllers = new Set(), registered = new WeakMap();
   let disposed = false;
+  const motion = mediaMotion ? installMediaMotion(scope,api,host,registered) : null;
+  if (motion) api.independentMediaTime = motion.time;
   function emit(target,type) {target.dispatchEvent(new host.Event(type));}
   function groupFor(reference) {
     if (disposed) throw new Error('DanceMoves playback owner is destroyed');
@@ -179,7 +182,7 @@ export function installPlayback(scope, api, host = scope.document.defaultView) {
           onPlaybackRateChange(){if(!destroyed)group.forward(source,'ratechange');},
           onError(event){if(destroyed)return;error=new Error('YouTube playback error '+event.data);state=-1;stop();if(readyTimer)scope.window.clearTimeout(readyTimer);readyTimer=0;rejectReady=null;group.forward(source,'pause');group.forward(source,'error');reject(error);}
         }});
-        function controllerState(event){if(destroyed)return;state=event.data;stop();if(state===1){
+        function controllerState(event){if(destroyed)return;state=event.data;motion?.state(iframe,player,state);stop();if(state===1){
             let actualId;try{const actualUrl=new URL(player.getVideoUrl());actualId=actualUrl.searchParams.get('v')||actualUrl.pathname.match(/^\/(?:shorts|embed)\/([A-Za-z0-9_-]{11})\/?$/)?.[1];}catch{}
             if(actualId!==expectedVideoId){error=new Error('YouTube switched away from the verified soundtrack asset');state=-1;group.forward(source,'pause');group.forward(source,'error');return;}
             const actualDuration=Number(player.getDuration?.());
