@@ -11,7 +11,7 @@
     "productionJs": ["../../../assets/dance-moves-core.js", "../../../assets/dance-moves-catalogue-timing.js"],
     "productionHashes": {
       "../../../assets/dance-moves-core.css": "4CF9177DA4D269B92861E7B2C0B21F1E34094FAFCFC5085FE3F1F3B4E1436EC8",
-      "../../../assets/dance-moves-core.js": "BF1F16AF978D042BC9B509713469936CCDD87B07C56B38634A9892BBE9957EDD",
+      "../../../assets/dance-moves-core.js": "F41C5D548C30E6B0067C2D240E73CA2659BF5CC7D23F6BE94FA9ED2F4CF68DE1",
     "../../../assets/dance-moves-catalogue-timing.js": "84CCEF9F3637EF91BFB1165BB73A25FE6508D98815A0B647325F0687CC6C9470"
     },
     "inputModes": ["pointer", "keyboard", "cue"]

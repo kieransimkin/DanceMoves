@@ -1225,3 +1225,16 @@ This repository-byte policy has no interface whose screenshot or video would add
 verification value. `git ls-files --eol`, package/hash checks and CI are the evidence.
 
 <!-- BEGIN WORDPRESS EXAMPLES -->
+
+### Independent media on WordPress release pages
+
+On a full-canvas EPK, play an alternate native edit or an embedded YouTube clip and inspect the active element in browser developer tools. Run the following while playing, then seek and run it again.
+
+~~~js
+const media = document.querySelector('[data-dm-playing="true"]');
+console.table(['--dm-media-seconds', '--dm-media-phase'].map(property => ({
+  property, value: media?.style.getPropertyValue(property)
+})));
+~~~
+
+The first value follows player seconds. The second is the fractional beat from the audio clock at the configured tempo. Pause clears both, as do reduced motion and forced colours. This supplies timing for page-specific artwork only. Verify the tempo of alternate edits independently and supply an explicit mapping for master cues or lyrics. YouTube frames may reload once to enable the iframe API. The observer reuses existing API players when available.

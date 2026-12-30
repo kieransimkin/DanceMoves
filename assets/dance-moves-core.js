@@ -175,6 +175,10 @@
   function currentTick(options) {
     var settings = options || {};
     var audio = playbackAudio(settings.audio) || (settings.clock === "audio" ? activeAudio : null);
+    if (!settings.audio && settings.clock === "audio" && api.independentMediaTime) {
+      var seconds = api.independentMediaTime(audio);
+      if (Number.isFinite(seconds)) return seconds * effectiveBpm(settings.bpm || bpm) * TICKS_PER_BEAT / 60;
+    }
     if (audio && !audio.paused && !audio.ended && Number.isFinite(Number(audio.currentTime))) {
       return sourceTick(audio, settings.bpm);
     }
