@@ -218,7 +218,7 @@ export interface ButterchurnHandle {
   resize(width: number, height: number): void;
   reset(): void;
   destroy(): void;
-  snapshot(): {id: string; status: 'loading' | 'ready' | 'error' | 'destroyed'; frames: number; sourceSeconds: number | null; width?: number; height?: number};
+  snapshot(): {id: string; status: 'loading' | 'ready' | 'error' | 'destroyed'; frames: number; audioPower: number | null; sourceSeconds: number | null; width?: number; height?: number};
 }
 
 export type VisualiserRenderer =
