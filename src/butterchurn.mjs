@@ -96,7 +96,8 @@ function validatePreset(preset) {
   }
   // Butterchurn applies defaults by writing into these records.
   const clone = item => ({...item, baseVals: {...item.baseVals}});
-  return {...clone(preset), shapes: preset.shapes.map(clone), waves: preset.waves.map(clone)};
+  // Butterchurn otherwise draws a white 12 by 9 grid over the artwork.
+  return {...preset, baseVals: {mv_a: 0, ...preset.baseVals}, shapes: preset.shapes.map(clone), waves: preset.waves.map(clone)};
 }
 
 export function createButterchurnService(scope, resources) {

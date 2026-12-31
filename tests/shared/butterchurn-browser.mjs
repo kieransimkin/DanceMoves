@@ -31,9 +31,10 @@ try {
     const target = root.querySelector('canvas');
     const runtime = window.DanceMoves || DanceMovesLibrary.createDanceMoves({root, bpm: 120});
     await runtime.ready;
+    let markerAlpha;
     const preset = {
-      baseVals: {gammaadj: 1, decay: .98, zoom: 1, rot: .026, warp: 0, wave_a: 0, mv_a: 0, wrap: 0},
-      init_eqs: v => v, frame_eqs: v => v, pixel_eqs: v => v,
+      baseVals: {gammaadj: 1, decay: .98, zoom: 1, rot: .026, warp: 0, wave_a: 0, wrap: 0},
+      init_eqs: v => v, frame_eqs: v => { markerAlpha = v.mv_a; return v; }, pixel_eqs: v => v,
       shapes: [], waves: [], warp: '', comp: '',
     };
     let malformedRejected = false;
@@ -80,6 +81,7 @@ try {
       view.render({time:30+i/60,source});
     }
     const snapshot = view.snapshot();
+    if (markerAlpha !== 0 || 'mv_a' in preset.baseVals) throw new Error('Default markers or mutated preset');
     const audio = root.appendChild(document.createElement('audio'));
     const ac = new AudioContext();
     const tone = ac.createOscillator();
@@ -107,8 +109,10 @@ try {
     window.disposeFixture = async () => {
       view.destroy();
       const restored = [target.width, target.height];
-      const remount = await runtime.butterchurn.create(options);
+      const remount = await runtime.butterchurn.create({...options,
+        preset: {...preset, baseVals: {...preset.baseVals, mv_a: .5}}});
       remount.render({time:1});
+      if (markerAlpha !== .5) throw new Error('Explicit marker opacity lost');
       runtime.destroy();
       return {restored, remount:remount.snapshot(), disposed:runtime.resources().disposed};
     };
