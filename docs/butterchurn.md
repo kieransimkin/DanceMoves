@@ -35,3 +35,6 @@ Pass current media seconds on each animation frame while playback advances. The 
 
 ### Native media
 Play an audio or video element inside the mount and keep calling the example's render method. The latest playing native element supplies a mono waveform to all three Butterchurn channels via captureStream and a disconnected Web Audio analyser. No microphone, speaker routing or second player is used. Inspect view.snapshot().audioPower for mean absolute amplitude. A null reading means no usable samples, including silence, unsupported capture and provider iframes. For an iframe use an authorised recording envelope indexed by its verified playback clock. Pause or switch and render again to release the old tap. Destroy the view on teardown.
+
+### Motion markers
+DanceMoves defaults the preset's `baseVals.mv_a` to zero. To show the motion vectors, set `mv_a: 0.5` in `baseVals` for half opacity. This affects the marker overlay only. Feedback and motion in the artwork continue independently.

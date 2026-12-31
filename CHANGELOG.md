@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.8.5 - 2026-12-31
+
+- Hide Butterchurn motion markers unless the preset supplies an explicit opacity.
+
 ## 3.8.4 - 2026-12-31
 
 - Butterchurn now samples playing native media within its mount where stream capture is available. Playback remains independent.
