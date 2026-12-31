@@ -1,4 +1,5 @@
 /** Opt-in Butterchurn 2.6.7 rendering driven by an existing playback owner. */
+import {playingAudio} from './playing-audio.mjs';
 const silent = new Uint8Array(1024).fill(128);
 const silence = {timeByteArray: silent, timeByteArrayL: silent, timeByteArrayR: silent};
 const vertexSource = '#version 300 es\n' +
@@ -112,6 +113,8 @@ export function createButterchurnService(scope, resources) {
     const preset = validatePreset(options.preset);
     resources.assertCanvasAvailable(target);
     resources.assertIdAvailable(id);
+    const tap = playingAudio(scope.root);
+    let audioPower = null;
     const before = {width: target.getAttribute('width'), height: target.getAttribute('height')};
     const host = scope.root.ownerDocument.defaultView;
     const output = scope.root.ownerDocument.createElement('canvas');
@@ -124,6 +127,7 @@ export function createButterchurnService(scope, resources) {
     function destroy() {
       if (status === 'destroyed') return;
       status = 'destroyed';
+      tap.destroy();
       input?.destroy();
       gl?.getExtension('WEBGL_lose_context')?.loseContext();
       if (size && target.width === size.width && target.height === size.height) {
@@ -182,7 +186,9 @@ export function createButterchurnService(scope, resources) {
         input ??= createInputLayer(renderer);
         input.draw(source, opacity);
       }
-      visualiser.render({elapsedTime, audioLevels: silence});
+      const levels = tap.read();
+      audioPower = levels ? levels.timeByteArray.reduce((total, v) => total + Math.abs(v - 128), 0) / (128 * 1024) : null;
+      visualiser.render({elapsedTime, audioLevels: levels ?? silence});
       context.drawImage(output, 0, 0, target.width, target.height);
       previousTime = time;
       frames++;
@@ -190,7 +196,7 @@ export function createButterchurnService(scope, resources) {
     }
 
     const handle = Object.freeze({id, render, reset, resize, destroy,
-      snapshot: () => ({id, status, frames, sourceSeconds: previousTime, ...size})});
+      snapshot: () => ({id, status, audioPower, frames, sourceSeconds: previousTime, ...size})});
     resources.claimCanvas(target, handle);
     handles.add(handle);
 

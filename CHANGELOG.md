@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.8.4 - 2026-12-31
+
+- Butterchurn now samples playing native media within its mount where stream capture is available. Playback remains independent.
+
 ## 3.8.3 - 2026-12-30
 
 - WordPress release pages can follow native media and YouTube playback even when a clip has no verified master offset. Independent time drives motion only. Existing mapped transports retain their cue and lyric ownership.

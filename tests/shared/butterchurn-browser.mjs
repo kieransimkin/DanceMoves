@@ -80,6 +80,29 @@ try {
       view.render({time:30+i/60,source});
     }
     const snapshot = view.snapshot();
+    const audio = root.appendChild(document.createElement('audio'));
+    const ac = new AudioContext();
+    const tone = ac.createOscillator();
+    const dest = ac.createMediaStreamDestination();
+    tone.connect(dest);
+    tone.start();
+    audio.srcObject = dest.stream;
+    audio.muted = true;
+    await ac.resume();
+    await audio.play();
+    let power = null;
+    for (let i = 0; i < 30 && !power; i++) {
+      view.render({time: 32.5});
+      await new Promise(resolve => setTimeout(resolve, 25));
+      power = view.snapshot().audioPower;
+    }
+    audio.pause();
+    view.render({time: 32.5});
+    if (view.snapshot().audioPower !== null || dest.stream.getAudioTracks()[0].readyState !== 'live')
+      throw new Error('Pause did not release the analyser safely');
+    audio.remove();
+    tone.stop();
+    await ac.close();
     window.drawFixture = () => view.render({time: 32.5, source});
     window.disposeFixture = async () => {
       view.destroy();
@@ -89,10 +112,11 @@ try {
       runtime.destroy();
       return {restored, remount:remount.snapshot(), disposed:runtime.resources().disposed};
     };
-    return {black,oriented,opposite,injected,feedback,reset,snapshot,duplicateRejected,malformedRejected};
+    return {power,black,oriented,opposite,injected,feedback,reset,snapshot,duplicateRejected,malformedRejected};
   });
 
   assert.deepEqual(requests,[bundle,asset]);
+  assert.ok(result.power > 0);
   assert.equal(result.black, 0);
   assert.ok(result.oriented[0] > 100 && result.opposite[0] < 40, JSON.stringify(result));
   assert.ok(result.injected > 700 && result.feedback > 600, JSON.stringify(result));
