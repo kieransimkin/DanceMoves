@@ -1238,3 +1238,23 @@ console.table(['--dm-media-seconds', '--dm-media-phase'].map(property => ({
 ~~~
 
 The first value follows player seconds. The second is the fractional beat from the audio clock at the configured tempo. Pause clears both, as do reduced motion and forced colours. This supplies timing for page-specific artwork only. Verify the tempo of alternate edits independently and supply an explicit mapping for master cues or lyrics. YouTube frames may reload once to enable the iframe API. The observer reuses existing API players when available.
+
+### Live Julia fractals
+
+Use a dedicated transparent WebGL canvas. The renderer takes absolute frame values, so a seek returns to the same shape. It creates no timer or playback source. Call it from an existing motion callback and skip drawing while hidden or reduced motion is enabled.
+
+```js
+const field = runtime.effects.juliaFractal(canvas)
+function draw(frame) {
+  const beat = frame.sourceBeats
+  field?.render({
+    center: [-0.8, 0.156], orbitRadius: 0.004, phase: beat / 16,
+    twist: 0.7 * Math.sin(Math.PI * beat / 4), rotation: beat * Math.PI / 32,
+    zoom: 1, iterations: 64, escapeRadius: 4, tint: [0.4, 0.7, 1]
+  })
+}
+// Call field?.destroy() when unmounting.
+```
+
+This implements the quadratic Julia subset of [FrameRudiments](https://github.com/kieransimkin/FrameRudiments) escape fields. The complex constant follows a circular orbit measured in turns. Rotation uses radians and twist adds logarithmic radial winding. Tint uses normalized RGB. Defaults are the centre above, zero orbit, phase, rotation and twist, unit zoom, white, 96 iterations (limited to 1–128) and escape radius 4 (minimum 2). GPU floating point and shading differ from offline output. Choose a modest canvas backing size for mobile. Creation returns null if WebGL or shader linking is unavailable. Rendering returns false during context loss or after destruction.
+![Three WebGL renders of the same Julia field with twist at minus one, zero and plus one](docs/julia.png)

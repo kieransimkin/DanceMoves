@@ -972,8 +972,96 @@
     }));
   }
 
+  // Stateless frame inputs: the caller supplies an existing transport, never a second clock.
+  function juliaFractal(canvas) {
+    const gl = canvas.getContext("webgl", { antialias: false, depth: false, alpha: true });
+    if (!gl) return null;
+    let program, buffer, uniforms, dead = false;
+    function release() {
+      if (buffer) gl.deleteBuffer(buffer);
+      if (program) gl.deleteProgram(program);
+      buffer = program = null;
+    }
+    function attach(type, source) {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      gl.attachShader(program, shader);
+      gl.deleteShader(shader);
+    }
+    function setup() {
+      program = gl.createProgram();
+      attach(gl.VERTEX_SHADER, "attribute vec2 pos;void main(){gl_Position=vec4(pos,0.,1.);}");
+      attach(gl.FRAGMENT_SHADER, `
+        precision highp float;
+        uniform vec2 size, c;
+        uniform vec3 tint;
+        uniform float zoom, rotation, twist, radius, count;
+        void main(){
+          vec2 p = (2.0*gl_FragCoord.xy-size)/min(size.x,size.y);
+          float r=length(p);
+          float angle=rotation+twist*log(1.0+3.0*r);
+          float a=cos(angle), b=sin(angle);
+          vec2 z=mat2(a,b,-b,a)*p*1.65/zoom;
+          float field=0.0;
+          for(int i=0; i!=128; i++){
+            if(float(i)>=count) break;
+            z=vec2(z.x*z.x-z.y*z.y,2.0*z.x*z.y)+c;
+            float d=dot(z,z);
+            if(d>radius*radius){
+              field=clamp((float(i)+1.0-log2(log(sqrt(d))))/count,0.0,1.0);
+              break;
+            }
+          }
+          float ink=(1.0-smoothstep(.72,1.0,r))*smoothstep(.025,.58,field);
+          gl_FragColor=vec4(mix(tint,tint*tint,1.0-field)*ink,ink);
+        }`);
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) { release(); return false; }
+      uniforms = {};
+      for (const key of ["size","c","zoom","rotation","twist","radius","count","tint"]) {
+        uniforms[key] = gl.getUniformLocation(program, key);
+      }
+      buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
+      const index = gl.getAttribLocation(program, "pos");
+      gl.enableVertexAttribArray(index);
+      gl.vertexAttribPointer(index, 2, gl.FLOAT, false, 0, 0);
+      return true;
+    }
+    if (!setup()) return null;
+    function lost(event) { event.preventDefault(); program = buffer = null; }
+    canvas.addEventListener("webglcontextlost", lost);
+    canvas.addEventListener("webglcontextrestored", setup);
+    function render(options = {}) {
+      if (dead || !program || gl.isContextLost()) return false;
+      const { center = [-.8,.156], tint = [1,1,1] } = options;
+      const angle = 2 * Math.PI * finite(options.phase, 0);
+      const orbit = Math.max(0, finite(options.orbitRadius, 0));
+      gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
+      gl.useProgram(program);
+      gl.uniform2f(uniforms.size, gl.drawingBufferWidth, gl.drawingBufferHeight);
+      gl.uniform2f(uniforms.c, finite(center[0],0)+orbit*Math.cos(angle), finite(center[1],0)+orbit*Math.sin(angle));
+      gl.uniform3f(uniforms.tint, finite(tint[0],1), finite(tint[1],1), finite(tint[2],1));
+      gl.uniform1f(uniforms.zoom, Math.max(.001, finite(options.zoom,1)));
+      gl.uniform1f(uniforms.rotation, finite(options.rotation,0));
+      gl.uniform1f(uniforms.twist, finite(options.twist,0));
+      gl.uniform1f(uniforms.radius, Math.max(2, finite(options.escapeRadius,4)));
+      gl.uniform1f(uniforms.count, clamp(Math.round(finite(options.iterations,96)),1,128));
+      gl.drawArrays(gl.TRIANGLES,0,3);
+      return true;
+    }
+    return {render, destroy() {
+      dead = true;
+      canvas.removeEventListener("webglcontextlost", lost);
+      canvas.removeEventListener("webglcontextrestored", setup);
+      release();
+    }};
+  }
+
   window.DanceMovesEffects = Object.freeze({
-    version: String(motion.version || ""), pointer: pointer, chromaticOffset: chromaticOffset, playbackPulse: playbackPulse, cueClass: cueClass, cueTimeline: cueTimeline, spritePlayback: spritePlayback, lyricStage: lyricStage, cooperativeArena: cooperativeArena, quality: quality, layoutReveal: layoutReveal,
+    version: String(motion.version || ""), juliaFractal: juliaFractal, pointer: pointer, chromaticOffset: chromaticOffset, playbackPulse: playbackPulse, cueClass: cueClass, cueTimeline: cueTimeline, spritePlayback: spritePlayback, lyricStage: lyricStage, cooperativeArena: cooperativeArena, quality: quality, layoutReveal: layoutReveal,
     get: function (id) { return instances.get(String(id)) || null; },
     snapshot: function () { return Array.from(instances.values()).map(function (instance) { return instance.snapshot(); }); },
     teardown: function (id) { var instance = instances.get(String(id)); if (instance) instance.teardown(); },
