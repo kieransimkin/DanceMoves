@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.9.0
+
+- Render quadratic Julia fractals with beat-controlled orbit, zoom, rotation and radial twist in WebGL.
+
 ## 3.8.5 - 2026-12-31
 
 - Hide Butterchurn motion markers unless the preset supplies an explicit opacity.
